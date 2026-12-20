@@ -3,18 +3,21 @@ import { buffer } from 'stream/consumers';
 let channel;
 export const connetRabbitMQ = async () => {
     try {
-        const connection = await amqp.connect({
-            protocol: "amqp",
-            hostname: "localhost",
-            port: 5672,
-            username: "admin",
-            password: "admin123"
-        });
+        const rabbitUrl = process.env.RABBITMQ_URL;
+        const connection = rabbitUrl
+            ? await amqp.connect(rabbitUrl)
+            : await amqp.connect({
+                protocol: "amqp",
+                hostname: process.env.RABBITMQ_HOST || "localhost",
+                port: Number(process.env.RABBITMQ_PORT) || 5672,
+                username: process.env.RABBITMQ_USER || "admin",
+                password: process.env.RABBITMQ_PASSWORD || "admin123"
+            });
         channel = await connection.createChannel();
-        console.log("✅Connection successful");
+        console.log("RabbitMQ connected");
     }
     catch (error) {
-        console.error("❌ failed to connect :", error);
+        console.error("Failed to connect to RabbitMQ:", error);
     }
 };
 export const publishToQueue = async (queueName, message) => {

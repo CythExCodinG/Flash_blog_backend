@@ -9,7 +9,7 @@ const router = express()
 
 
 router.post("/blog/new", isAuth, uploadFile, createBlog)
-router.post("/blog/:id", isAuth, updateBlog)
+router.post("/blog/:id", isAuth, uploadFile, updateBlog)
 router.post("/blog/delete/:id", isAuth, deleteBlog)
 
 export default router;

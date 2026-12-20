@@ -11,7 +11,7 @@ export const loginUser = async (req, res) => {
             user = await User.create({
                 name,
                 email,
-                image
+                image: image || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(name || email)}`
             });
         }
         const token = jwt.sign({ user }, process.env.JWT_SEC);
@@ -43,9 +43,9 @@ export const getUserProfile = TryCatch(async (req, res) => {
     }
 });
 export const updateUser = TryCatch(async (req, res) => {
-    const { name, instagram, facebook } = req.body;
+    const { name, instagram, facebook, linkedin, bio } = req.body;
     const user = await User.findByIdAndUpdate(req.user?._id, {
-        name, instagram, facebook
+        name, instagram, facebook, linkedin, bio
     }, {
         returnDocument: "after"
     });

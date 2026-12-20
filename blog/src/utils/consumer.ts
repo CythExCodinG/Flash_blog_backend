@@ -9,13 +9,16 @@ interface CacheInvalidationMessage {
 
 export const startCacheConsumer = async () => {
   try {
-    const connection = await amqp.connect({
-      protocol: "amqp",
-      hostname: "localhost",
-      port: 5672,
-      username: "admin",
-      password: "admin123"
-    });
+    const rabbitUrl = process.env.RABBITMQ_URL;
+    const connection = rabbitUrl
+      ? await amqp.connect(rabbitUrl)
+      : await amqp.connect({
+          protocol: "amqp",
+          hostname: process.env.RABBITMQ_HOST || "localhost",
+          port: Number(process.env.RABBITMQ_PORT) || 5672,
+          username: process.env.RABBITMQ_USER || "admin",
+          password: process.env.RABBITMQ_PASSWORD || "admin123"
+        });
 
     const channel = await connection.createChannel();
     const queueName = "cache-invalidation";

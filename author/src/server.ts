@@ -59,10 +59,14 @@ async function initDB() {
 }
 connetRabbitMQ();
 
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok", service: "author" })
+})
+
 app.use("/app/v1/", blogRoutes);
 
 initDB().then(() => {
-  app.listen(port, () => {
-    console.log(`Server running on http://locahost:${port}`)
+  app.listen(port || 5001, () => {
+    console.log(`Server running on http://localhost:${port || 5001}`)
   })
 })
